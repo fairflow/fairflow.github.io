@@ -26,14 +26,14 @@ footer { margin-top: 3rem; font-size: .85rem; opacity: .65; }
 astronomy, logic and concurrent systems. Matthew Fairtlough, December 2026.</p>
 
 <p>Each section says what the aid shows, where to open it, and what it needs.
-Three of them run in a browser with nothing to install; two need a local
-install of Lean.</p>
+Four of them can be seen in a browser with nothing to install; the Frege
+editor and the proof trees need a local install of Lean.</p>
 
 <nav>
 <ol>
   <li><a href="#jitterbug">The jitterbug lattice</a> (browser)</li>
   <li><a href="#orrery">An orrery for retrograde motion</a> (browser)</li>
-  <li><a href="#frege">Frege diagrams and Kripke frames</a> (Lean and Python)</li>
+  <li><a href="#frege">Frege diagrams and Kripke frames</a> (browser; the editor needs Lean and Python)</li>
   <li><a href="#bigraphs">Bigraphs</a> (browser)</li>
   <li><a href="#proof-trees">Proof trees in VS Code</a> (Lean and VS Code)</li>
 </ol>
@@ -75,13 +75,16 @@ talks about, and the formula as a tree in the notation of Frege's
 <em>Begriffsschrift</em>. An editor in the browser changes the text as you
 change the picture.</p>
 <ul class="links">
+  <li><a href="https://projects.fairflow.co.uk/frege-diagrams/">A tour of the figure language</a>:
+    each figure's text beside its pictures, with a short recording of the editor</li>
   <li><a href="https://github.com/fairflow/frege-diagrams">fairflow/frege-diagrams</a>:
     the README shows the pictures and has a quick start</li>
   <li><a href="https://github.com/fairflow/frege-diagrams/blob/main/docs/NOTATION.md">Reading the pictures</a>
     (Frege's notation, and where this departs from it)</li>
 </ul>
-<p class="needs">Needs: Lean 4 (core only) to build, and Python 3 for the editor,
-which runs on your own machine at a local address.</p>
+<p class="needs">Needs: a browser for the tour. The editor itself needs Lean 4
+(core only) to build and Python 3, and runs on your own machine at a local
+address, because every redraw is done by the compiled Lean program.</p>
 
 <h2 id="bigraphs">4. Bigraphs</h2>
 <p>Robin Milner's bigraphs describe systems in which things are both
