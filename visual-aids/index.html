@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five visual aids</title>
+<meta name="description" content="Five visual aids for mathematics and computing: the jitterbug lattice, an orrery, Frege diagrams, bigraphs and proof trees in VS Code.">
+<style>
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.55; max-width: 44rem; margin: 2.5rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+h2 { font-size: 1.2rem; margin-top: 2.4rem; margin-bottom: .4rem; }
+p.lead { margin-top: 0; opacity: .8; }
+nav ol { padding-left: 1.3rem; }
+ul.links { padding-left: 1.2rem; }
+ul.links li { margin: .3rem 0; }
+p.needs { font-size: .9rem; opacity: .8; }
+pre { overflow-x: auto; padding: .7rem .9rem; border-radius: 6px; background: rgba(127,127,127,.12); font-size: .88rem; }
+code { font-size: .92em; }
+footer { margin-top: 3rem; font-size: .85rem; opacity: .65; }
+</style>
+</head>
+<body>
+<h1>Five visual aids</h1>
+<p class="lead">Pictures that move, or that you can move, for thinking about geometry,
+astronomy, logic and concurrent systems. Matthew Fairtlough, December 2026.</p>
+
+<p>Each section says what the aid shows, where to open it, and what it needs.
+Three of them run in a browser with nothing to install; two need a local
+install of Lean.</p>
+
+<nav>
+<ol>
+  <li><a href="#jitterbug">The jitterbug lattice</a> (browser)</li>
+  <li><a href="#orrery">An orrery for retrograde motion</a> (browser)</li>
+  <li><a href="#frege">Frege diagrams and Kripke frames</a> (Lean and Python)</li>
+  <li><a href="#bigraphs">Bigraphs</a> (browser)</li>
+  <li><a href="#proof-trees">Proof trees in VS Code</a> (Lean and VS Code)</li>
+</ol>
+</nav>
+
+<h2 id="jitterbug">1. The jitterbug lattice</h2>
+<p>Buckminster Fuller's <em>jitterbug</em> is a framework of rigid edges and
+flexible joints that folds from a cuboctahedron through an icosahedron to an
+octahedron. Here many jitterbugs are joined into a lattice that fills space,
+and the page lets you move it through its phases, cut through it, and look at
+its other modes of motion. The Mathematica notebooks behind it are in the same
+repository.</p>
+<ul class="links">
+  <li><a href="https://projects.fairflow.co.uk/jitterbug-lattice/">The interactive page</a></li>
+  <li><a href="https://github.com/fairflow/jitterbug-lattice">Source and notebooks</a> (GitHub)</li>
+</ul>
+<p class="needs">Needs: a browser with WebGL. The page loads three.js from a public CDN.
+The notebooks need Mathematica.</p>
+
+<h2 id="orrery">2. An orrery for retrograde motion</h2>
+<p>Seen from the Earth, a planet now and then appears to stop and move backwards
+against the stars. The orrery draws the planets as seen from the Earth, against
+the zodiac, as time runs: each planet's lane is a spiral in time, so that a
+retrograde loop opens out as it forms. Beside it are the dates of the next
+stations, the phases of the Moon, eclipses, and why Venus's conjunctions trace
+a five-pointed star.</p>
+<ul class="links">
+  <li><a href="https://fairflow.co.uk/astro/retrograde/">The retrograde page</a></li>
+  <li><a href="https://github.com/fairflow/astro/blob/main/src/render/orrery.ts">The orrery's source</a>
+    (<code>src/render/orrery.ts</code> in <a href="https://github.com/fairflow/astro">fairflow/astro</a>)</li>
+</ul>
+<p class="needs">Needs: a browser. The planetary positions come from the
+astronomy-engine library.</p>
+
+<h2 id="frege">3. Frege diagrams and Kripke frames</h2>
+<p>One short text describes a formula of modal or first-order logic with hints
+for its layout. From it, Lean draws two pictures: the Kripke frame the formula
+talks about, and the formula as a tree in the notation of Frege's
+<em>Begriffsschrift</em>. An editor in the browser changes the text as you
+change the picture.</p>
+<ul class="links">
+  <li><a href="https://github.com/fairflow/frege-diagrams">fairflow/frege-diagrams</a>:
+    the README shows the pictures and has a quick start</li>
+  <li><a href="https://github.com/fairflow/frege-diagrams/blob/main/docs/NOTATION.md">Reading the pictures</a>
+    (Frege's notation, and where this departs from it)</li>
+</ul>
+<p class="needs">Needs: Lean 4 (core only) to build, and Python 3 for the editor,
+which runs on your own machine at a local address.</p>
+
+<h2 id="bigraphs">4. Bigraphs</h2>
+<p>Robin Milner's bigraphs describe systems in which things are both
+<em>placed</em> (inside rooms, machines, other processes) and <em>linked</em>
+(by channels, names, shared resources), and change by reaction rules. The
+tutorial introduces them in pictures, as they are defined in Lean. The
+animation plays the dining philosophers (a protocol that deadlocks, a repair,
+a fair version and its livelock) and the alternating bit protocol, each step
+drawn as a bigraph, beside the graph of all reachable states; each verdict on
+the page is a theorem checked by Lean's kernel.</p>
+<ul class="links">
+  <li><a href="https://projects.fairflow.co.uk/locus/tutorial/bigraph-tutorial.html">A bigraph tutorial</a> (the first of six chapters)</li>
+  <li><a href="https://projects.fairflow.co.uk/locus/animation/dining.html">The dining philosophers, animated</a></li>
+  <li><a href="https://projects.fairflow.co.uk/locus/neolingo/">Neolingo</a>: a language-practice page whose
+    engine is a model of this kind, compiled from Lean to WebAssembly and run in the browser.
+    It plays recorded test sentences.</li>
+</ul>
+<p class="needs">Needs: a browser.</p>
+
+<h2 id="proof-trees">5. Proof trees in VS Code</h2>
+<p>Lean's editor can draw a derivation of a sequent calculus as a tree in its
+side panel, and let you walk around it a step at a time, up, down and across,
+with each step written back into the file. The tutorial teaches the sequent
+calculus GLS for the provability logic GL this way, with graded exercises.</p>
+<ul class="links">
+  <li><a href="https://github.com/fairflow/proof-tools/blob/main/calculi/GLS/tutorial.md">The GLS tutorial</a></li>
+  <li><a href="https://github.com/fairflow/proof-tools/blob/main/docs/install.md">Installation instructions</a>
+    (for a reader new to Lean)</li>
+</ul>
+<p>In short:</p>
+<pre><code>git clone https://github.com/fairflow/proof-tools
+cd proof-tools/calculi/GLS && lake build</code></pre>
+<p>then open the folder <code>proof-tools/calculi/GLS</code> in VS Code and the file
+<code>Play/GLSTutorial.lean</code>.</p>
+<p class="needs">Needs: <a href="https://lean-lang.org/install/">elan</a>, VS Code with the
+Lean 4 extension, and git. The build uses Lean v4.31.0, which elan fetches by itself.
+Core Lean only, no Mathlib.</p>
+
+<footer>
+<a href="/">projects.fairflow.co.uk</a> ·
+source repositories: <a href="https://github.com/fairflow">github.com/fairflow</a>
+</footer>
+</body>
+</html>
