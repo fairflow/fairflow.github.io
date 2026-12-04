@@ -20,6 +20,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Stamp the index page with build time and commit
+        run: |
+          sed -i "s|BUILD_TIME · BUILD_HASH|$(date -u '+%Y-%m-%d %H:%M UTC') · ${GITHUB_SHA::7}|" index.html
+          grep -q 'BUILD_HASH' index.html && exit 1 || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
