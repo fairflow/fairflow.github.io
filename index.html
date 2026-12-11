@@ -45,13 +45,21 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .65; }
 <h2>Public repositories</h2>
 <ul id="sites"><li>Loading…</li></ul>
 
-<footer>Source repositories: <a href="https://github.com/fairflow">github.com/fairflow</a></footer>
+<footer>Source repositories: <a href="https://github.com/fairflow">github.com/fairflow</a>
+  <br>Built <span id="build-stamp">BUILD_TIME · BUILD_HASH</span></footer>
 
 <script>
 (function () {
   // Repositories never to list: this site itself, and forks or clones
   // that are marked as having Pages but publish nothing here.
-  var EXCLUDE = ['fairflow.github.io', 'cantors-attic'];
+  // 'website' is an old Jekyll test site with nothing worth linking.
+  var EXCLUDE = ['fairflow.github.io', 'cantors-attic', 'website'];
+
+  // Descriptions used in place of the repository's own GitHub description,
+  // for repositories that have none or whose one does not suit this page.
+  var DESCRIPTIONS = {
+    'lax-logic-in-lean': "Blueprint: Propositional Lax Logic (Fairtlough and Mendler, 1997) mechanised in Lean 4, with live proof status, papers on constraint logic programming and Curry's problem, and interactive explorers."
+  };
 
   var list = document.getElementById('sites');
   function render(repos) {
@@ -65,9 +73,10 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .65; }
         a.href = '/' + encodeURIComponent(r.name) + '/';
         a.textContent = r.name;
         li.appendChild(a);
-        if (r.description) {
+        var text = DESCRIPTIONS[r.name] || r.description;
+        if (text) {
           var s = document.createElement('span');
-          s.textContent = r.description;
+          s.textContent = text;
           li.appendChild(s);
         }
         list.appendChild(li);
