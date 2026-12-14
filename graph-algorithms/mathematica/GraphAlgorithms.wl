@@ -52,8 +52,8 @@ FlowPlot::usage = "FlowPlot[net, state, residual] draws a flow state; with resid
 FlowView::usage = "FlowView[net, states, k, residual] is the picture and the commentary for state k (from 0).";
 SpanningTreePlot::usage = "SpanningTreePlot[g, state, \"Kruskal\" | \"Prim\"] draws a spanning-tree state.";
 SpanningTreeView::usage = "SpanningTreeView[g, alg, start, k] is the picture and the commentary for step k (from 0).";
-FlowExplorer::usage = "FlowExplorer[] is the interactive maximum flow / minimum cut explorer.";
-SpanningTreeExplorer::usage = "SpanningTreeExplorer[] is the interactive minimum spanning tree explorer.";
+FlowExplorer::usage = "FlowExplorer[] is the interactive maximum flow / minimum cut explorer. Manipulate options may be given, e.g. SaveDefinitions -> True for a self-contained copy.";
+SpanningTreeExplorer::usage = "SpanningTreeExplorer[] is the interactive minimum spanning tree explorer. Manipulate options may be given.";
 
 Begin["`Private`"];
 
@@ -318,18 +318,18 @@ FlowPlot[net_Association, st_Association, residual_ : False] :=
       Table[With[{p = c[[e[[i, 1]]]], q = c[[e[[i, 2]]]], onPath = MemberQ[pathKeys[[All, 1]], i],
           onCut = final && MemberQ[st["CutEdges"], i]},
         {Arrowheads[0.025],
-          Which[onPath, {red, AbsoluteThickness[4]},
-            onCut, {purple, AbsoluteThickness[1.5 + 3 f[[i]]/e[[i, 3]]], Dashing[{0.012, 0.008}]},
-            f[[i]] > 0, {blue, AbsoluteThickness[1.5 + 3 f[[i]]/e[[i, 3]]]},
-            True, {GrayLevel[0.6], AbsoluteThickness[1.2]}],
+          Which[onPath, Directive[red, AbsoluteThickness[4]],
+            onCut, Directive[purple, AbsoluteThickness[1.5 + 3 f[[i]]/e[[i, 3]]], Dashing[{0.012, 0.008}]],
+            f[[i]] > 0, Directive[blue, AbsoluteThickness[1.5 + 3 f[[i]]/e[[i, 3]]]],
+            True, Directive[GrayLevel[0.6], AbsoluteThickness[1.2]]],
           arrow[p, q, 0],
           label[p, q, 0.035, ToString[f[[i]]] <> "/" <> ToString[e[[i, 3]]], If[onPath, red, GrayLevel[0.15]]]}],
         {i, Length[e]}],
       Map[Function[a, With[{p = c[[a["From"]]], q = c[[a["To"]]], onPath = MemberQ[pathKeys, {a["Edge"], a["Dir"]}]},
           {Arrowheads[0.022],
-            Which[onPath, {red, AbsoluteThickness[3.5]},
-              a["Dir"] == 1, {GrayLevel[0.45], AbsoluteThickness[1.3]},
-              True, {orange, AbsoluteThickness[1.3]}],
+            Which[onPath, Directive[red, AbsoluteThickness[3.5]],
+              a["Dir"] == 1, Directive[GrayLevel[0.45], AbsoluteThickness[1.3]],
+              True, Directive[orange, AbsoluteThickness[1.3]]],
             arrow[p, q, -0.014],
             label[p, q, -0.045, ToString[a["R"]], Which[onPath, red, a["Dir"] == 1, GrayLevel[0.3], True, orange]]}]],
         ResidualArcs[e, f]]];
@@ -352,7 +352,8 @@ FlowView[net_Association, states_List, k0_Integer, residual_ : False] :=
         Row[{"Built-in check: FindMaximumFlow gives ", MaxFlowBuiltin[net], "."}]}],
       Column[{
         Row[{"Step ", k, " of ", last, ": flow value ", Style[st["Value"], Bold], "."}],
-        Row[{"Augmenting path ", Style[pathString[st["Path"]], red], " (\[LeftArrow] is a backward arc), bottleneck ",
+        Row[{"Augmenting path ", Style[pathString[st["Path"]], red],
+          If[MemberQ[#["Dir"] & /@ st["Path"], -1], " (\[LeftArrow] is a backward arc)", ""], ", bottleneck ",
           Style[st["Bottleneck"], Bold], "."}],
         Row[{"Shaded: vertices reachable from s in the residual network."}]}]];
     Column[{FlowPlot[net, st, residual], txt}, Spacings -> 1]];
@@ -366,9 +367,9 @@ SpanningTreePlot[g_Association, st_Association, "Kruskal"] :=
     frame[{
       Table[With[{p = c[[e[[i, 1]]]], q = c[[e[[i, 2]]]], s = st["Status"][[i]], cur = st["Edge"] === i},
         {If[cur, {Opacity[0.35], Yellow, AbsoluteThickness[14], Line[{p, q}]}, {}],
-          Switch[s, "Accepted", {green, AbsoluteThickness[4]},
-            "Rejected", {red, AbsoluteThickness[1.5], Dashing[{0.01, 0.01}]},
-            _, {GrayLevel[0.6], AbsoluteThickness[1.2]}],
+          Switch[s, "Accepted", Directive[green, AbsoluteThickness[4]],
+            "Rejected", Directive[red, AbsoluteThickness[1.5], Dashing[{0.01, 0.01}]],
+            _, Directive[GrayLevel[0.6], AbsoluteThickness[1.2]]],
           Line[{p, q}], label[p, q, 0.03, ToString[e[[i, 3]]], GrayLevel[0.15]]}], {i, Length[e]}],
       Table[vertex[c[[v]], ToString[v], Lighter[cols[[v]], 0.55]], {v, g["N"]}]}]];
 
@@ -376,10 +377,10 @@ SpanningTreePlot[g_Association, st_Association, "Prim"] :=
   Module[{c = g["Coordinates"], e = g["Edges"]},
     frame[{
       Table[With[{p = c[[e[[i, 1]]]], q = c[[e[[i, 2]]]]},
-        {Which[st["Best"] === i, {red, AbsoluteThickness[4]},
-            MemberQ[st["Tree"], i], {green, AbsoluteThickness[4]},
-            MemberQ[st["Candidates"], i], {orange, AbsoluteThickness[2]},
-            True, {GrayLevel[0.6], AbsoluteThickness[1.2]}],
+        {Which[st["Best"] === i, Directive[red, AbsoluteThickness[4]],
+            MemberQ[st["Tree"], i], Directive[green, AbsoluteThickness[4]],
+            MemberQ[st["Candidates"], i], Directive[orange, AbsoluteThickness[2]],
+            True, Directive[GrayLevel[0.6], AbsoluteThickness[1.2]]],
           Line[{p, q}], label[p, q, 0.03, ToString[e[[i, 3]]], GrayLevel[0.15]]}], {i, Length[e]}],
       Table[vertex[c[[v]], ToString[v], If[MemberQ[st["InTree"], v], Lighter[green, 0.6], White]], {v, g["N"]}]}]];
 
@@ -427,14 +428,14 @@ flowStepper[net_Association, rule_String] := With[{states = MaxFlowSteps[net, ru
       {{residual, False, "draw"}, {False -> "flow", True -> "residual network"}},
       FrameMargins -> 0, Paneled -> False]]];
 
-FlowExplorer[] := Manipulate[flowStepper[pickNetwork[network, seed, n], rule],
+FlowExplorer[opts : OptionsPattern[]] := Manipulate[flowStepper[pickNetwork[network, seed, n], rule],
   {{network, "Example 1", "network"}, {"Example 1", "Example 2", "Random"}},
   {{rule, "Widest", "path rule"}, {"Widest" -> "widest (largest bottleneck)", "Shortest" -> "shortest (Edmonds\[Dash]Karp)"}},
   Delimiter,
   Style["random networks", Italic],
   {{seed, 1, "seed"}, 1, 999, 1, Appearance -> "Labeled"},
   {{n, 8, "vertices"}, 4, 14, 1, Appearance -> "Labeled"},
-  TrackedSymbols :> {network, rule, seed, n}, SaveDefinitions -> False];
+  opts, TrackedSymbols :> {network, rule, seed, n}];
 
 treeStepper[g_Association, alg_String, start_Integer] :=
   With[{last = Max[1, If[alg === "Kruskal", Length[KruskalSteps[g]["States"]], Length[PrimSteps[g, Clip[start, {1, g["N"]}]]]] - 1]},
@@ -442,7 +443,7 @@ treeStepper[g_Association, alg_String, start_Integer] :=
       {{k, 0, "step"}, 0, last, 1, Appearance -> {"Labeled", "Open"}, AnimationRate -> 1},
       FrameMargins -> 0, Paneled -> False]];
 
-SpanningTreeExplorer[] := Manipulate[treeStepper[pickWeighted[graph, seed, n], alg, start],
+SpanningTreeExplorer[opts : OptionsPattern[]] := Manipulate[treeStepper[pickWeighted[graph, seed, n], alg, start],
   {{graph, "Example", "graph"}, {"Example", "Random"}},
   {{alg, "Kruskal", "algorithm"}, {"Kruskal", "Prim"}},
   {{start, 1, "Prim start vertex"}, 1, 16, 1, Appearance -> "Labeled"},
@@ -450,7 +451,7 @@ SpanningTreeExplorer[] := Manipulate[treeStepper[pickWeighted[graph, seed, n], a
   Style["random graphs", Italic],
   {{seed, 1, "seed"}, 1, 999, 1, Appearance -> "Labeled"},
   {{n, 9, "vertices"}, 4, 16, 1, Appearance -> "Labeled"},
-  TrackedSymbols :> {graph, alg, start, seed, n}, SaveDefinitions -> False];
+  opts, TrackedSymbols :> {graph, alg, start, seed, n}];
 
 End[];
 EndPackage[];
