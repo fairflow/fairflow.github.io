@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph algorithms: interactive teaching tools</title>
+<meta name="description" content="Two interactive teaching tools: maximum flow and minimum cut in networks, and minimum spanning trees by Kruskal's and Prim's algorithms.">
+<style>
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.55; max-width: 44rem; margin: 2.5rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+h2 { font-size: 1.2rem; margin-top: 2.2rem; margin-bottom: .4rem; }
+p.lead { margin-top: 0; opacity: .8; }
+ul.links { padding-left: 1.2rem; }
+ul.links li { margin: .3rem 0; }
+.tool { border: 1px solid rgba(127,127,127,.35); border-radius: 10px; padding: .4rem 1.1rem .8rem; margin: 1.2rem 0; }
+.tool h2 { margin-top: .6rem; }
+.tool a.open { font-weight: 600; }
+footer { margin-top: 3rem; font-size: .85rem; opacity: .65; }
+</style>
+</head>
+<body>
+<p><a href="/">← fairflow projects</a></p>
+<h1>Graph algorithms</h1>
+<p class="lead">Two interactive tools for learning how classic graph algorithms work, one step at a time.
+They run in any modern browser, on a phone too, with nothing to install.</p>
+
+<div class="tool">
+  <h2>Flows and cuts in networks</h2>
+  <p>How much can flow through a network of pipes from a source to a sink? Step through the
+  augmenting-path algorithm of Ford and Fulkerson, see the residual network and the paths that push
+  flow backwards, and watch the minimum cut appear when no path is left: the max-flow min-cut theorem
+  in action. Two worked examples, random networks of your own, and a choice of path rule
+  (widest path, or the shortest path of Edmonds and Karp).</p>
+  <p><a class="open" href="network-flow/">Open the network flow tool →</a></p>
+</div>
+
+<div class="tool">
+  <h2>Minimum spanning trees: Kruskal and Prim</h2>
+  <p>Connect every vertex as cheaply as possible. Step through Kruskal's algorithm, which grows a forest
+  from the lightest edges and rejects any edge that would close a cycle, or Prim's, which grows one tree
+  from a start vertex you choose. An example graph, random graphs of your own, and weights you can change.</p>
+  <p><a class="open" href="spanning-trees/">Open the spanning tree tool →</a></p>
+</div>
+
+<h2>About these tools</h2>
+<p>Both tools are rebuilds of interactive teaching tools that Matthew Fairtlough wrote in 2014 with
+Janka Chlebíková for the University of Portsmouth, in Mathematica's Computable Document Format (CDF).
+CDF files ran in web pages through a Wolfram browser plugin, which was withdrawn around 2019, so the
+originals no longer run on the web. The rebuilds are plain HTML and JavaScript. Their algorithms follow
+the original Mathematica code and are checked by automated tests: the maximum flow against every possible
+cut of hundreds of random networks, and the spanning trees of Kruskal and Prim against each other and
+against every spanning tree of hundreds of small graphs.</p>
+<p>The original CDF files are kept, and still open in the free
+<a href="https://www.wolfram.com/player/">Wolfram Player</a>:</p>
+<ul class="links">
+  <li><a href="https://github.com/fairflow/fairflow-web/tree/main/wolfram/downloads">The CDF downloads</a> (GitHub):
+    <code>NetworkDesign_10_22_03.cdf</code> (flows and cuts), <code>PrimFairflow_2014_10_27_022.cdf</code> (Prim),
+    <code>Kruskal_export1.cdf</code> and <code>Kruskal_export2.cdf</code> (Kruskal).</li>
+  <li>A companion in current Wolfram Language (Mathematica 15) with the same algorithms and examples, as
+    <code>Manipulate</code> explorers checked against the built-in <code>FindMaximumFlow</code> and
+    <code>FindSpanningTree</code>: download <a href="mathematica/GraphAlgorithmsExplorer.nb">the notebook</a> and
+    <a href="mathematica/GraphAlgorithms.wl">the package</a> into one folder, open the notebook and evaluate it.</li>
+  <li><a href="https://github.com/fairflow/fairflow.github.io/tree/main/graph-algorithms">Source of these pages</a> (GitHub).</li>
+</ul>
+
+<footer>Matthew Fairtlough · Built <span class="build-stamp">BUILD_TIME · BUILD_HASH</span></footer>
+</body>
+</html>

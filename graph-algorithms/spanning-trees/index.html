@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum spanning trees: Kruskal and Prim</title>
+<meta name="description" content="Step through Kruskal's and Prim's algorithms for a minimum spanning tree. An interactive teaching tool.">
+<link rel="stylesheet" href="../lib/style.css">
+</head>
+<body>
+<header class="page">
+  <a class="up" href="../">← Graph algorithms</a>
+  <h1>Minimum spanning trees: Kruskal and Prim</h1>
+  <p>Join every vertex as cheaply as possible. Step through two greedy algorithms that both get it right.</p>
+</header>
+<main>
+<nav class="tabs" id="tabs">
+  <button data-tab="ex">Example</button>
+  <button data-tab="own">Your graph</button>
+  <button data-tab="theory">Theory</button>
+  <button data-tab="help">Help</button>
+</nav>
+
+<div class="workspace" data-panel="ex own">
+  <div>
+    <div class="board" id="board"></div>
+    <p class="muted">Edge labels are weights. Drag a vertex to move it. For Prim, click a vertex to start from it; click an edge to look at it or change its weight.</p>
+  </div>
+  <div class="side">
+    <div class="box">
+      <h3>Algorithm</h3>
+      <div class="row">
+        <select id="algo" aria-label="Algorithm">
+          <option value="kruskal">Kruskal (lightest edge that makes no cycle)</option>
+          <option value="prim">Prim (grow one tree from a vertex)</option>
+        </select>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Steps</h3>
+      <div class="stepper" id="stepper">
+        <button class="act" title="First step">⏮</button>
+        <button class="act" title="Back one step">◀</button>
+        <button class="act" title="Play the steps">Play</button>
+        <button class="act" title="Forward one step">▶</button>
+        <button class="act" title="Last step">⏭</button>
+      </div>
+      <div class="row"><input type="range" min="0" max="0" value="0" aria-label="Step"><output></output></div>
+      <p class="big" id="total"></p>
+      <p class="status" id="status"></p>
+    </div>
+    <div class="box" data-panel="own">
+      <h3>Your graph</h3>
+      <div class="row"><label for="n">Vertices</label><input id="n" type="range" min="4" max="16" value="9"><output for="n"></output></div>
+      <div class="row"><label for="m">Edges</label><input id="m" type="range" min="3" max="42" value="16"><output for="m"></output></div>
+      <div class="row"><label for="wmin">Least weight</label><input id="wmin" type="range" min="0" max="50" value="1"><output for="wmin"></output></div>
+      <div class="row"><label for="wmax">Greatest weight</label><input id="wmax" type="range" min="1" max="99" value="20"><output for="wmax"></output></div>
+      <div class="row"><button class="act" id="new">New graph</button> <a id="share" href="#" class="muted">link to this graph</a></div>
+      <p class="muted" id="ownnote"></p>
+    </div>
+    <div class="box">
+      <h3 id="listhead">Edges</h3>
+      <ol class="edges" id="list"></ol>
+    </div>
+    <div class="box">
+      <h3>Edge</h3>
+      <p class="muted" id="edgeinfo">Click on an edge for more information.</p>
+      <div class="row" id="wedit" hidden><label for="weight">Weight</label><input id="weight" type="number" min="0" max="999" step="1" style="width:5rem"><button class="act" id="reset">Restore all</button></div>
+    </div>
+    <div class="box">
+      <h3>Key</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div>
+
+<section class="prose" data-panel="theory" hidden>
+  <h2>Spanning trees</h2>
+  <p>A <em>spanning tree</em> of a connected graph is a subgraph that is a tree (connected, with no cycles) and that
+  includes every vertex. A graph with <i>n</i> vertices has spanning trees of exactly <i>n</i> − 1 edges.
+  If the edges carry weights (costs, lengths), a <em>minimum spanning tree</em> is one whose total weight is as small as possible:
+  the cheapest way to connect every town to the network.</p>
+
+  <h2>Two facts behind every greedy algorithm</h2>
+  <p><b>Cut property.</b> Split the vertices into two non-empty sets. A lightest edge with one end in each set
+  belongs to some minimum spanning tree (to every one, if it is the only lightest).</p>
+  <p><b>Cycle property.</b> A heaviest edge of a cycle can be left out: some minimum spanning tree does not use it
+  (none does, if it is the only heaviest).</p>
+
+  <h2>Kruskal's algorithm (1956)</h2>
+  <ol>
+    <li>Sort the edges by weight, lightest first.</li>
+    <li>Take each edge in turn. If its ends are already joined by the edges accepted so far, it would close a cycle: reject it.
+      Otherwise accept it.</li>
+    <li>Stop when <i>n</i> − 1 edges have been accepted.</li>
+  </ol>
+  <p>The accepted edges form a <em>forest</em> that merges into one tree. Each accepted edge is a lightest edge
+  between its own tree and the rest, so the cut property says it is safe. The tool colours each tree of the forest.</p>
+
+  <h2>Prim's algorithm (Jarník 1930, Prim 1957)</h2>
+  <ol>
+    <li>Start with one vertex as the tree.</li>
+    <li>Among the edges with exactly one end in the tree (the <em>candidates</em>), add a lightest one, with its other end.</li>
+    <li>Stop when every vertex is in the tree.</li>
+  </ol>
+  <p>Here the cut is always (the tree, the rest), so again the cut property says each step is safe.
+  Prim grows one tree; Kruskal grows a forest. They can choose edges in different orders,
+  but when the weights are all different, they end with the same tree.</p>
+
+  <h2>Try this</h2>
+  <details><summary>1. Before stepping: which edge of the example must be in every minimum spanning tree, and why?</summary>
+    <p>The lightest edge of the whole graph (if it is the only one of that weight). Put one of its ends on one side of a cut and every other vertex on the other: no edge across that cut is lighter, so the cut property applies. Kruskal accepts it first.</p></details>
+  <details><summary>2. Find an edge of the example that no minimum spanning tree uses, without running anything.</summary>
+    <p>Hint: look for a cycle and its heaviest edge. Then run Kruskal and see it rejected.</p></details>
+  <details><summary>3. Run Prim from two different start vertices. Is the tree the same? The order?</summary>
+    <p>The order changes; the tree does not, as long as no two weights are equal. Make two weights equal (click an edge) and try to get two different trees of the same weight.</p></details>
+  <details><summary>4. What does Kruskal do on a graph that is not connected?</summary>
+    <p>It finds a minimum spanning forest: one tree per component. (The graphs here are always connected.)</p></details>
+</section>
+
+<section class="prose" data-panel="help" hidden>
+  <h2>Using the tool</h2>
+  <ul>
+    <li><b>Example</b> is a fixed graph. <b>Your graph</b> makes a random connected one: choose how many vertices and
+      edges and the range of weights, then press <b>New graph</b>. Edges never cross; if not all the edges you ask for
+      fit, the note under the button says so.</li>
+    <li>Choose <b>Kruskal</b> or <b>Prim</b>. The <b>step</b> slider runs the algorithm; ▶ moves one step and
+      <b>Play</b> runs through them.</li>
+    <li>Kruskal: the list shows the edges in sorted order. The edge just looked at is outlined; green ones are accepted,
+      struck-through ones rejected. Vertices in the same tree of the forest share a colour.</li>
+    <li>Prim: green vertices and edges are the tree; orange edges are the candidates; the red edge is the lightest
+      candidate, which the next step adds. Click a vertex to start from it.</li>
+    <li>Click an edge to see why it was accepted or rejected, and to change its weight (the run starts again).
+      <b>Restore all</b> puts back the original weights. Drag vertices to tidy the picture.</li>
+  </ul>
+  <h2>Where this comes from</h2>
+  <p>A rebuild, in plain HTML and JavaScript, of the 2014 Mathematica CDF teaching tools for Kruskal's and Prim's
+  algorithms by Matthew Fairtlough with Janka Chlebíková, University of Portsmouth.
+  The CDF browser plugin they needed was withdrawn around 2019.</p>
+</section>
+</main>
+<footer class="page">Graph theory teaching tools · Matthew Fairtlough · Built <span class="build-stamp">BUILD_TIME · BUILD_HASH</span></footer>
+<script type="module" src="spanning-trees.js"></script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,10 +22,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Stamp the index page with build time and commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the graph algorithms
+        run: node --test graph-algorithms/test/*.test.mjs
+      - name: Stamp every page with build time and commit
         run: |
-          sed -i "s|BUILD_TIME · BUILD_HASH|$(date -u '+%Y-%m-%d %H:%M UTC') · ${GITHUB_SHA::7}|" index.html
-          grep -q 'BUILD_HASH' index.html && exit 1 || true
+          stamp="$(date -u '+%Y-%m-%d %H:%M UTC') · ${GITHUB_SHA::7}"
+          find . -name '*.html' -not -path './.git/*' -exec sed -i "s|BUILD_TIME · BUILD_HASH|$stamp|" {} +
+          if grep -rl --include='*.html' 'BUILD_HASH' .; then exit 1; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
