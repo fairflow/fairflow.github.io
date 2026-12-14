@@ -1,0 +1,425 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     17033,        416]
+NotebookOptionsPosition[     11898,        324]
+NotebookOutlinePosition[     12257,        339]
+CellTagsIndexPosition[     12214,        336]
+WindowTitle->Graph algorithms explorer
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["Graph algorithms explorer", "Title",ExpressionUUID->"673c35ec-cc69-4e32-a45a-586eaefe243c"],
+
+Cell["Maximum flow and minimum cut; minimum spanning trees", "Subtitle",ExpressionUUID->"580f2af1-4509-416a-9669-104755786783"],
+
+Cell["\<\
+Built 2026-12-14 21:14 GMT+00:00 from commit 0f77f0a of \
+fairflow/fairflow.github.io, with Wolfram 15.. Package version 2026-12-14.\
+\>", "Text",
+ FontSize->11,
+ FontColor->GrayLevel[
+  0.4],ExpressionUUID->"66bd09fb-c32d-42b9-bab5-9c4f08830273"],
+
+Cell["\<\
+Interactive tools for learning how classic graph algorithms work, one step at \
+a time. A rebuild in current Wolfram Language of the 2014 teaching tools by \
+Matthew Fairtlough with Janka Chleb\[CapitalATilde]\[DiscretionaryHyphen]kov\
+\[CapitalATilde]\[DownExclamation] (University of Portsmouth). The browser \
+version is at https://projects.fairflow.co.uk/graph-algorithms/.\
+\>", "Text",ExpressionUUID->"72d75351-49a7-40ff-aacc-e0084674d91a"],
+
+Cell["\<\
+To start, evaluate the notebook (Evaluation \[FilledRightTriangle] Evaluate \
+Notebook). The code is all in GraphAlgorithms.wl, which must sit in the same \
+folder as this notebook.\
+\>", "Text",ExpressionUUID->"4eeb5530-475a-4e45-9401-7a7762a8f9d8"],
+
+Cell[CellGroupData[{
+
+Cell["Setup", "Section",ExpressionUUID->"60952dd6-f698-4f03-a4e6-2b0bf1db2355"],
+
+Cell["\<\
+Get[FileNameJoin[{NotebookDirectory[], \"GraphAlgorithms.wl\"}]]\
+\>", "Input",ExpressionUUID->"b0b9d3c6-eb25-4527-a448-929016ec8c90"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Maximum flow and minimum cut", "Section",ExpressionUUID->"3f6558a2-d5bf-4cb1-b97b-25bde2d141e9"],
+
+Cell["\<\
+How much can flow from the source s to the sink t, when each edge carries at \
+most its capacity? Ford\[Dash]Fulkerson starts from the zero flow and \
+repeatedly finds an augmenting path in the residual network: a path from s to \
+t that uses edges with spare capacity forwards, or edges already carrying \
+flow backwards (cancelling some of that flow). The flow along the path rises \
+by its bottleneck, the smallest spare capacity on it. When no augmenting path \
+remains, the vertices still reachable from s form the source side of a cut \
+whose capacity equals the flow: the flow is maximum and the cut minimum.\
+\>", "Text",ExpressionUUID->"52286332-68af-4010-bbc2-c01128e59f01"],
+
+Cell["\<\
+Labels show flow/capacity. Red: the augmenting path to the next step. Shaded \
+vertices: reachable from s in the residual network. In the last step the cut \
+edges are dashed. Switch the drawing to the residual network to see the arcs \
+the next path can use; orange arcs are backward.\
+\>", "Text",ExpressionUUID->"d9d342fd-66ed-44ce-a301-a2142de63042"],
+
+Cell["FlowExplorer[]", "Input",ExpressionUUID->"215feb83-a51f-4c76-8104-7d21091b7774"],
+
+Cell[CellGroupData[{
+
+Cell["Try this", "Subsection",ExpressionUUID->"74f33083-b56d-4cd7-82c7-4a00251872df"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+In Example 1 with the widest-path rule, how many augmentations are needed, \
+and what is the maximum flow?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"ab5eb816-a7e3-4dc9-b08b-4837d1fed546"],
+
+Cell["\<\
+Four augmentations, with bottlenecks 10, 4, 2, 1: the maximum flow is 17.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"d8e6cb60-9a1b-49b8-8e19-47d7ea76cf69"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+The second augmenting path in Example 1 (widest rule) has a backward arc. \
+Which, and what does it do?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"24c027b9-7a54-458c-ba34-da73a3860041"],
+
+Cell["\<\
+The path is 1 \[RightArrow] 4 \[RightArrow] 3 \[LeftArrow] 2 \[RightArrow] 5 \
+\[RightArrow] 6. The arc 3 \[LeftArrow] 2 cancels 4 units of the flow that \
+the first path sent along edge 2 \[RightArrow] 3, so that those units can go \
+2 \[RightArrow] 5 \[RightArrow] 6 instead, while vertex 3 now receives 4 \
+units from 4.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"aa8d2dd0-cb5f-4abe-8818-aa8b0e680684"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["Find the minimum cut of Example 1 and check its capacity.", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"24976454-ba83-4b4d-930d-c6636e32c1b9"],
+
+Cell["\<\
+Source side {1, 2, 3, 4}. The edges leaving it are 2 \[RightArrow] 5 (4), 4 \
+\[RightArrow] 5 (2) and 3 \[RightArrow] 6 (11): capacity 17, equal to the \
+maximum flow.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"c387f156-c9ed-4900-a832-3844e1f5465f"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Switch to the shortest-path rule (Edmonds\[Dash]Karp). Does Example 1 take a \
+different route to the same answer?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"2eeb7663-27a2-4374-bc0e-6a97e7d8fcc6"],
+
+Cell["\<\
+Yes. The paths are now 1\[RightArrow]4\[RightArrow]3\[RightArrow]6 (8), 1\
+\[RightArrow]4\[RightArrow]5\[RightArrow]6 (2), 1\[RightArrow]2\[RightArrow]3\
+\[RightArrow]6 (3), 1\[RightArrow]2\[RightArrow]5\[RightArrow]6 (4): four \
+augmentations, no backward arcs, and the same maximum 17 with the same \
+minimum cut.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"c9ad99c0-ecf2-4870-a154-2f97eb7f8540"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Why must the capacity of the final cut equal the value of the flow?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"1ad96d30-3f83-430e-a2e7-e37ccbcc1f7f"],
+
+Cell["\<\
+No residual arc leaves the source side. So every edge from the source side to \
+the sink side is full, and every edge back from the sink side carries \
+nothing. The flow across the cut is therefore exactly its capacity, and no \
+flow can exceed the capacity of any cut: this is the max-flow min-cut theorem.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"58c6e241-44b6-469c-889e-aa4cd00f68ef"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Example 2 has maximum flow 6. Which two edges form its minimum cut?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"3f4a6078-1073-4e5d-bcac-ce9fae5271d8"],
+
+Cell["\<\
+Source side {1, 4, 7}; the cut edges are 1 \[RightArrow] 2 (capacity 4) and 4 \
+\[RightArrow] 6 (capacity 2).\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"89cb224a-2306-4dd1-8111-00925a8aea01"]
+}, Closed]]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Minimum spanning trees", "Section",ExpressionUUID->"8848f3c1-c378-4ce3-8047-32476369dcf2"],
+
+Cell["\<\
+Connect every vertex as cheaply as possible. Kruskal's algorithm takes the \
+edges lightest first and accepts an edge unless both its ends are already in \
+one component (vertices of one colour), when it would make a cycle. Prim's \
+algorithm grows a single tree from a start vertex, each time adding the \
+lightest edge that leaves it.\
+\>", "Text",ExpressionUUID->"811d2e22-0be7-47e1-bce3-7f2cd78bcfd3"],
+
+Cell["\<\
+Kruskal: green edges are accepted, red dashed edges rejected; the edge being \
+examined is highlighted. Prim: green is the tree, orange the candidate edges, \
+red the lightest candidate, added at the next step.\
+\>", "Text",ExpressionUUID->"f2e1e0a3-60ae-4a60-9560-e48fd0953593"],
+
+Cell["SpanningTreeExplorer[]", "Input",ExpressionUUID->"438a7741-176c-4d97-ad77-835a208e4f84"],
+
+Cell[CellGroupData[{
+
+Cell["Try this", "Subsection",ExpressionUUID->"b413fe7f-60d0-40dc-b1d6-2defb1daa044"],
+
+Cell[CellGroupData[{
+
+Cell["Run Kruskal on the example. Which edge is rejected, and why?", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"21b070bd-9ad1-424c-ba61-971c2fe76e7c"],
+
+Cell["\<\
+Edge 4\[Dash]6 (weight 6). By then 4 and 6 are already joined through \
+4\[Dash]7 and 6\[Dash]7, so it would close a cycle.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"abe17f94-facf-4e34-ba5a-6cdf369f9f20"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Kruskal stops after examining 9 of the 17 edges. Why can it stop early?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"64924c6f-8c42-4554-8baf-10d57b635e80"],
+
+Cell["\<\
+A spanning tree on 9 vertices has 8 edges. Once 8 edges are accepted the tree \
+is complete, and the remaining edges could only make cycles.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"46791590-ce6c-47a9-8f67-bc4bae78e2e5"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Run Prim from vertex 1 and from vertex 9. Do you get the same tree?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"9bce292a-4438-4ba9-ad74-1b2f08015d64"],
+
+Cell["\<\
+The same 8 edges, of total weight 29, added in a different order. Here the \
+minimum spanning tree is unique; when several spanning trees share the \
+minimum weight, different start vertices can give different ones.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"5d0b1dad-3384-4d12-846c-63b2fa46a3fa"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Is the minimum spanning tree of the example unique, although some weights \
+repeat?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"79b98d18-2ec4-4e9d-b2c1-49a877d44b59"],
+
+Cell["\<\
+Yes: checking all 24310 sets of 8 edges finds exactly one spanning tree of \
+weight 29. Distinct weights are enough for uniqueness but not necessary.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"7be74f9c-284e-47cd-96a4-f94d6a586322"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Why is the lightest edge leaving Prim's tree always safe to add?\
+\>", "Item",
+ ShowGroupOpener->True,ExpressionUUID->"8c91dfaf-8b50-4521-9569-37da56569d07"],
+
+Cell["\<\
+Cut property: for any division of the vertices into two sets, a lightest edge \
+crossing it belongs to some minimum spanning tree. Prim applies this to the \
+cut between the tree and the rest; Kruskal to the cut around one of the two \
+components an accepted edge joins.\
+\>", "ItemParagraph",
+ Background->RGBColor[
+  0.95, 0.97, 1.],ExpressionUUID->"0d3905dd-3ecc-4d29-ab2c-5c68a576f764"]
+}, Closed]]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Using the functions directly", "Section",ExpressionUUID->"8d066703-2bdb-4564-9816-101ecd1dfba2"],
+
+Cell["\<\
+The explorers are built on functions that return every intermediate state. \
+They agree with the built-in FindMaximumFlow and FindSpanningTree on the \
+examples and on 100 random graphs (tests.wls).\
+\>", "Text",ExpressionUUID->"2da6b1f3-1a76-4000-a2b7-dbe47c90decc"],
+
+Cell["\<\
+MaxFlowSteps[FlowExamples[[1]], \"Widest\"][[All, {\"Value\", \
+\"Bottleneck\"}]] // Dataset\
+\>", "Input",ExpressionUUID->"f804c422-abef-42ff-8914-20f969e09cfc"],
+
+Cell["\<\
+FindMaximumFlow[ToFlowGraph[FlowExamples[[1]]], 1, 6, \
+\"OptimumFlowData\"][\"FlowGraph\"]\
+\>", "Input",ExpressionUUID->"c75c16b8-cad1-4b44-97cf-f50aee39e741"],
+
+Cell["\<\
+KruskalSteps[MSTExamples[[1]]][\"States\"][[All, {\"Edge\", \"Verdict\", \
+\"Total\"}]] // Dataset\
+\>", "Input",ExpressionUUID->"11c28981-c759-4a03-b1c0-1cded024d203"],
+
+Cell["\<\
+With[{g = ToWeightedGraph[MSTExamples[[1]]]}, HighlightGraph[g, \
+FindSpanningTree[g]]]\
+\>", "Input",ExpressionUUID->"42d7f7e0-256b-4b73-9e6f-fae70c0db833"],
+
+Cell["\<\
+FlowView[RandomFlowNetwork[42, 10, 20, {1, 20}], \
+MaxFlowSteps[RandomFlowNetwork[42, 10, 20, {1, 20}]], 0, False]\
+\>", "Input",ExpressionUUID->"be4ca199-d6f1-44cd-b1a6-a5f12795dd0f"]
+}, Open  ]]
+},
+WindowTitle->"Graph algorithms explorer",
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"b7f68468-b856-42f5-ab86-4816cb73fa49"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[593, 21, 97, 0, 70, "Title",ExpressionUUID->"673c35ec-cc69-4e32-a45a-586eaefe243c"],
+Cell[693, 23, 127, 0, 70, "Subtitle",ExpressionUUID->"580f2af1-4509-416a-9669-104755786783"],
+Cell[823, 25, 257, 6, 70, "Text",ExpressionUUID->"66bd09fb-c32d-42b9-bab5-9c4f08830273"],
+Cell[1083, 33, 456, 6, 70, "Text",ExpressionUUID->"72d75351-49a7-40ff-aacc-e0084674d91a"],
+Cell[1542, 41, 260, 4, 70, "Text",ExpressionUUID->"4eeb5530-475a-4e45-9401-7a7762a8f9d8"],
+Cell[CellGroupData[{
+Cell[1827, 49, 79, 0, 70, "Section",ExpressionUUID->"60952dd6-f698-4f03-a4e6-2b0bf1db2355"],
+Cell[1909, 51, 144, 2, 70, "Input",ExpressionUUID->"b0b9d3c6-eb25-4527-a448-929016ec8c90"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2090, 58, 102, 0, 70, "Section",ExpressionUUID->"3f6558a2-d5bf-4cb1-b97b-25bde2d141e9"],
+Cell[2195, 60, 694, 9, 70, "Text",ExpressionUUID->"52286332-68af-4010-bbc2-c01128e59f01"],
+Cell[2892, 71, 364, 5, 70, "Text",ExpressionUUID->"d9d342fd-66ed-44ce-a301-a2142de63042"],
+Cell[3259, 78, 86, 0, 70, "Input",ExpressionUUID->"215feb83-a51f-4c76-8104-7d21091b7774"],
+Cell[CellGroupData[{
+Cell[3370, 82, 85, 0, 70, "Subsection",ExpressionUUID->"74f33083-b56d-4cd7-82c7-4a00251872df"],
+Cell[CellGroupData[{
+Cell[3480, 86, 209, 4, 70, "Item",ExpressionUUID->"ab5eb816-a7e3-4dc9-b08b-4837d1fed546"],
+Cell[3692, 92, 203, 4, 70, "ItemParagraph",ExpressionUUID->"d8e6cb60-9a1b-49b8-8e19-47d7ea76cf69"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[3932, 101, 206, 4, 70, "Item",ExpressionUUID->"24c027b9-7a54-458c-ba34-da73a3860041"],
+Cell[4141, 107, 453, 8, 70, "ItemParagraph",ExpressionUUID->"aa8d2dd0-cb5f-4abe-8818-aa8b0e680684"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[4631, 120, 152, 1, 70, "Item",ExpressionUUID->"24976454-ba83-4b4d-930d-c6636e32c1b9"],
+Cell[4786, 123, 297, 6, 70, "ItemParagraph",ExpressionUUID->"c387f156-c9ed-4900-a832-3844e1f5465f"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[5120, 134, 217, 4, 70, "Item",ExpressionUUID->"2eeb7663-27a2-4374-bc0e-6a97e7d8fcc6"],
+Cell[5340, 140, 445, 8, 70, "ItemParagraph",ExpressionUUID->"c9ad99c0-ecf2-4870-a154-2f97eb7f8540"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[5822, 153, 170, 3, 70, "Item",ExpressionUUID->"1ad96d30-3f83-430e-a2e7-e37ccbcc1f7f"],
+Cell[5995, 158, 437, 7, 70, "ItemParagraph",ExpressionUUID->"58c6e241-44b6-469c-889e-aa4cd00f68ef"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[6469, 170, 170, 3, 70, "Item",ExpressionUUID->"3f4a6078-1073-4e5d-bcac-ce9fae5271d8"],
+Cell[6642, 175, 239, 5, 70, "ItemParagraph",ExpressionUUID->"89cb224a-2306-4dd1-8111-00925a8aea01"]
+}, Closed]]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[6942, 187, 96, 0, 70, "Section",ExpressionUUID->"8848f3c1-c378-4ce3-8047-32476369dcf2"],
+Cell[7041, 189, 415, 6, 70, "Text",ExpressionUUID->"811d2e22-0be7-47e1-bce3-7f2cd78bcfd3"],
+Cell[7459, 197, 289, 4, 70, "Text",ExpressionUUID->"f2e1e0a3-60ae-4a60-9560-e48fd0953593"],
+Cell[7751, 203, 94, 0, 70, "Input",ExpressionUUID->"438a7741-176c-4d97-ad77-835a208e4f84"],
+Cell[CellGroupData[{
+Cell[7870, 207, 85, 0, 70, "Subsection",ExpressionUUID->"b413fe7f-60d0-40dc-b1d6-2defb1daa044"],
+Cell[CellGroupData[{
+Cell[7980, 211, 155, 1, 70, "Item",ExpressionUUID->"21b070bd-9ad1-424c-ba61-971c2fe76e7c"],
+Cell[8138, 214, 253, 5, 70, "ItemParagraph",ExpressionUUID->"abe17f94-facf-4e34-ba5a-6cdf369f9f20"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[8428, 224, 174, 3, 70, "Item",ExpressionUUID->"64924c6f-8c42-4554-8baf-10d57b635e80"],
+Cell[8605, 229, 270, 5, 70, "ItemParagraph",ExpressionUUID->"46791590-ce6c-47a9-8f67-bc4bae78e2e5"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[8912, 239, 170, 3, 70, "Item",ExpressionUUID->"9bce292a-4438-4ba9-ad74-1b2f08015d64"],
+Cell[9085, 244, 345, 6, 70, "ItemParagraph",ExpressionUUID->"5d0b1dad-3384-4d12-846c-63b2fa46a3fa"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[9467, 255, 186, 4, 70, "Item",ExpressionUUID->"79b98d18-2ec4-4e9d-b2c1-49a877d44b59"],
+Cell[9656, 261, 279, 5, 70, "ItemParagraph",ExpressionUUID->"7be74f9c-284e-47cd-96a4-f94d6a586322"]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[9972, 271, 167, 3, 70, "Item",ExpressionUUID->"8c91dfaf-8b50-4521-9569-37da56569d07"],
+Cell[10142, 276, 400, 7, 70, "ItemParagraph",ExpressionUUID->"0d3905dd-3ecc-4d29-ab2c-5c68a576f764"]
+}, Closed]]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[10603, 290, 102, 0, 70, "Section",ExpressionUUID->"8d066703-2bdb-4564-9816-101ecd1dfba2"],
+Cell[10708, 292, 277, 4, 70, "Text",ExpressionUUID->"2da6b1f3-1a76-4000-a2b7-dbe47c90decc"],
+Cell[10988, 298, 172, 3, 70, "Input",ExpressionUUID->"f804c422-abef-42ff-8914-20f969e09cfc"],
+Cell[11163, 303, 171, 3, 70, "Input",ExpressionUUID->"c75c16b8-cad1-4b44-97cf-f50aee39e741"],
+Cell[11337, 308, 178, 3, 70, "Input",ExpressionUUID->"11c28981-c759-4a03-b1c0-1cded024d203"],
+Cell[11518, 313, 167, 3, 70, "Input",ExpressionUUID->"42d7f7e0-256b-4b73-9e6f-fae70c0db833"],
+Cell[11688, 318, 194, 3, 70, "Input",ExpressionUUID->"be4ca199-d6f1-44cd-b1a6-a5f12795dd0f"]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
