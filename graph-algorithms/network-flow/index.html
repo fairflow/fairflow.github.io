@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flows and cuts in networks</title>
+<meta name="description" content="Step through the Ford–Fulkerson algorithm for maximum flow and see the minimum cut it finds. An interactive teaching tool.">
+<link rel="stylesheet" href="../lib/style.css">
+</head>
+<body>
+<header class="page">
+  <a class="up" href="../">← Graph algorithms</a>
+  <h1>Flows and cuts in networks</h1>
+  <p>How much can flow from s to t? Step through the augmenting-path algorithm and watch the minimum cut appear.</p>
+</header>
+<main>
+<nav class="tabs" id="tabs">
+  <button data-tab="ex1">Example 1</button>
+  <button data-tab="ex2">Example 2</button>
+  <button data-tab="own">Your network</button>
+  <button data-tab="theory">Theory</button>
+  <button data-tab="help">Help</button>
+</nav>
+
+<div class="workspace" data-panel="ex1 ex2 own">
+  <div>
+    <div class="board" id="board"></div>
+    <p class="muted">Edge labels read <b>flow/capacity</b> (in the residual view: how much more the arc can carry). Drag a vertex to move it; click an edge to look at it or change its capacity.</p>
+  </div>
+  <div class="side">
+    <div class="box">
+      <h3>Steps</h3>
+      <div class="stepper" id="stepper">
+        <button class="act" title="First step">⏮</button>
+        <button class="act" title="Back one step">◀</button>
+        <button class="act" title="Play the steps">Play</button>
+        <button class="act" title="Forward one step">▶</button>
+        <button class="act" title="Last step">⏭</button>
+      </div>
+      <div class="row"><input type="range" min="0" max="0" value="0" aria-label="Step"><output></output></div>
+      <p class="big" id="value"></p>
+      <p class="status" id="status"></p>
+    </div>
+    <div class="box" data-panel="own">
+      <h3>Your network</h3>
+      <div class="row"><label for="n">Vertices</label><input id="n" type="range" min="4" max="16" value="8"><output for="n"></output></div>
+      <div class="row"><label for="m">Edges</label><input id="m" type="range" min="3" max="42" value="13"><output for="m"></output></div>
+      <div class="row"><label for="cmin">Least capacity</label><input id="cmin" type="range" min="1" max="50" value="1"><output for="cmin"></output></div>
+      <div class="row"><label for="cmax">Greatest capacity</label><input id="cmax" type="range" min="1" max="99" value="20"><output for="cmax"></output></div>
+      <div class="row"><button class="act" id="new">New network</button> <a id="share" href="#" class="muted">link to this network</a></div>
+      <p class="muted" id="ownnote"></p>
+    </div>
+    <div class="box">
+      <h3>View</h3>
+      <div class="row"><label for="rule">Path rule</label>
+        <select id="rule">
+          <option value="widest">Widest path (largest bottleneck)</option>
+          <option value="shortest">Shortest path (Edmonds–Karp)</option>
+        </select></div>
+      <div class="row check"><input type="checkbox" id="residual"><label for="residual">Show the residual network</label></div>
+      <div class="row check"><input type="checkbox" id="reach"><label for="reach">Shade what s can reach, at every step</label></div>
+    </div>
+    <div class="box" id="edgebox">
+      <h3>Edge</h3>
+      <p class="muted" id="edgeinfo">Click on an edge for more information.</p>
+      <div class="row" id="capedit" hidden><label for="cap">Capacity</label><input id="cap" type="number" min="0" max="999" step="1" style="width:5rem"><button class="act" id="reset">Restore all</button></div>
+    </div>
+    <div class="box">
+      <h3>Key</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div>
+
+<section class="prose" data-panel="theory" hidden>
+  <h2>Networks and flows</h2>
+  <p>A <em>network</em> is a directed graph with two marked vertices, a source <i>s</i> and a sink <i>t</i>,
+  and a <em>capacity</em> <i>c</i>(<i>u</i>,<i>v</i>) ≥ 0 on each arc. Think of pipes, roads or cables:
+  the capacity is the most that the arc can carry.</p>
+  <p>A <em>flow</em> assigns to each arc a number <i>f</i>(<i>u</i>,<i>v</i>) with</p>
+  <p class="formula">0 ≤ <i>f</i>(<i>u</i>,<i>v</i>) ≤ <i>c</i>(<i>u</i>,<i>v</i>) for every arc (capacity),</p>
+  <p class="formula">Σ<sub><i>u</i></sub> <i>f</i>(<i>u</i>,<i>v</i>) = Σ<sub><i>w</i></sub> <i>f</i>(<i>v</i>,<i>w</i>) at every vertex <i>v</i> other than <i>s</i> and <i>t</i> (conservation).</p>
+  <p>The <em>value</em> of the flow is the net amount leaving <i>s</i>, which equals the net amount reaching <i>t</i>.</p>
+
+  <h2>Cuts</h2>
+  <p>A <em>cut</em> splits the vertices into two sets, <i>S</i> containing <i>s</i> and <i>T</i> containing <i>t</i>.
+  Its <em>capacity</em> is the sum of the capacities of the arcs that go from <i>S</i> to <i>T</i>
+  (arcs from <i>T</i> back to <i>S</i> do not count). Every unit of flow must cross from <i>S</i> to <i>T</i>
+  somewhere, so</p>
+  <p class="formula">value of any flow ≤ capacity of any cut.</p>
+
+  <h2>Augmenting paths</h2>
+  <p>Given a flow, an arc <i>u</i>→<i>v</i> can still take <i>c</i> − <i>f</i> more (use it <em>forwards</em>),
+  and if it carries flow, that flow can be pushed back, which is as good as sending up to <i>f</i> from <i>v</i> to <i>u</i>
+  (use it <em>backwards</em>). These possibilities form the <em>residual network</em>. A path from <i>s</i> to <i>t</i>
+  in the residual network is a <em>flow-augmenting path</em>; its <em>bottleneck</em> is the smallest residual
+  capacity on it. Sending the bottleneck along the path (adding on forward arcs, subtracting on backward arcs) gives a
+  feasible flow whose value is larger by the bottleneck.</p>
+  <p>The algorithm of Ford and Fulkerson (1956):</p>
+  <ol>
+    <li>Start with a flow, for example 0 on every arc.</li>
+    <li>Look for a flow-augmenting path. If there is none, stop: the flow is maximal.</li>
+    <li>Otherwise send the bottleneck along it and go back to step 2.</li>
+  </ol>
+  <p>The tool offers two ways to choose the path in step 2. <b>Widest path</b> takes the path with the largest
+  bottleneck, which was the rule of the original 2014 tool. <b>Shortest path</b> takes a path with the fewest arcs,
+  found by breadth-first search; this is the rule of Edmonds and Karp (1972), and it guarantees at most
+  <i>VE</i>/2 augmentations whatever the capacities.</p>
+
+  <h2>The max-flow min-cut theorem</h2>
+  <p>When no augmenting path is left, let <i>S</i> be the set of vertices that <i>s</i> can still reach in the
+  residual network. Then <i>t</i> ∉ <i>S</i>; every arc from <i>S</i> to <i>T</i> is full, and every arc from
+  <i>T</i> to <i>S</i> is empty (otherwise <i>S</i> would be larger). So the flow crossing the cut equals its capacity:</p>
+  <p class="formula">maximum value of a flow = minimum capacity of a cut.</p>
+  <p>The tool shades <i>S</i> and marks the arcs of the cut in its last step.</p>
+
+  <h2>Try this</h2>
+  <details><summary>1. In Example 1, before running anything: find a cut of capacity 17.</summary>
+    <p>Hint: look at what can reach <i>t</i>. Answer: <i>S</i> = everything except <i>t</i> and vertex 5 has
+    arcs 3→<i>t</i> (11), 2→5 (4) and 4→5 (2) leaving it, total 17. Since the algorithm finds a flow of 17, both are optimal.</p></details>
+  <details><summary>2. Find a network where the widest-path rule and the shortest-path rule take different numbers of steps.</summary>
+    <p>Try Example 2 with each rule, then make your own: a long path with large capacities beside a short path with small ones.</p></details>
+  <details><summary>3. Why can't the algorithm get stuck below the maximum, even though it never undoes a whole path?</summary>
+    <p>Because backward arcs let a later path cancel part of an earlier one. Turn on "Show the residual network" and
+    find a step whose path uses a dashed (backward) arc.</p></details>
+  <details><summary>4. With whole-number capacities, why is the maximum flow found also whole-number on every arc?</summary>
+    <p>Every bottleneck is a difference of whole numbers, so every flow the algorithm builds is whole-number.</p></details>
+</section>
+
+<section class="prose" data-panel="help" hidden>
+  <h2>Using the tool</h2>
+  <ul>
+    <li><b>Example 1</b> and <b>Example 2</b> are the two networks of the 2014 tool. <b>Your network</b> makes a
+      random one: choose how many vertices and edges and the range of capacities, then press <b>New network</b>.
+      The edges never cross; if the vertices cannot take as many edges as you ask for, the note under the button says so.</li>
+    <li>The <b>step</b> slider runs the algorithm. Step 0 is the empty flow. At each step the red path is the
+      augmenting path that the next step will use, and the panel gives its bottleneck. A dashed red edge is used
+      backwards: flow on it will be reduced. ▶ plays the steps in turn.</li>
+    <li>At the last step there is no augmenting path. The shaded vertices are the source side of a minimum cut and
+      the purple arcs cross the cut.</li>
+    <li><b>Show the residual network</b> draws, instead of the network, the arcs that can still carry more:
+      solid for forwards (label: spare capacity), dashed orange for backwards (label: flow that can be cancelled).</li>
+    <li>Click an edge to see its flow and capacity at the current step, and to change its capacity. Changing a
+      capacity re-runs the algorithm. <b>Restore all</b> puts back the original capacities.</li>
+    <li>Drag a vertex to tidy the picture. <b>link to this network</b> gives an address that makes the same
+      random network again.</li>
+  </ul>
+  <h2>Where this comes from</h2>
+  <p>A rebuild, in plain HTML and JavaScript, of the 2014 Mathematica CDF teaching tool
+  “Flows and cuts in networks” by Matthew Fairtlough with Janka Chlebíková, University of Portsmouth.
+  The CDF browser plugin it needed was withdrawn around 2019. The algorithm and the two examples
+  follow the Mathematica code.</p>
+</section>
+</main>
+<footer class="page">Graph theory teaching tools · Matthew Fairtlough · Built <span class="build-stamp">BUILD_TIME · BUILD_HASH</span></footer>
+<script type="module" src="network-flow.js"></script>
+</body>
+</html>
